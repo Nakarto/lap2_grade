@@ -5,18 +5,20 @@
 ลิงก์ repo: https://github.com/Nakarto/lap2_grade
 
 ## Q1 · ลำดับเงื่อนไข
-ใน `gradeFor()` (lib/grade.dart) แต่ละ `if` คืนค่าทันทีที่เงื่อนไขแรกเป็นจริง และเงื่อนไขเป็นแบบ `score >= ขอบล่าง` เท่านั้น (ไม่มีขอบบน) จึงต้องเช็กจากขอบล่างที่สูงที่สุด (A, 80) ลงมา ถ้าย้าย `if (score >= 50) return 'D';` ขึ้นเป็นบรรทัดแรก คะแนนทุกค่าที่ ≥ 50 จะติดเงื่อนไขนี้ก่อน ดังนั้น `gradeFor(85)` จะได้ `'D'` แทน `'A'`
-คะแนน 101 ต้อง throw `RangeError` เพราะเป็นข้อมูลที่ผิด (อยู่นอกช่วง 0–100) ถ้าคืน `'F'` จะเท่ากับเดาผลและซ่อนบั๊กของข้อมูล (นักศึกษาที่ได้ 101 จะกลายเป็นตก) การ throw ทำให้เห็นปัญหาทันที (จอแดงในแอป หรือ `throwsRangeError` ในเทสต์) แล้วไปแก้ข้อมูลที่ต้นทาง
+ใน `gradeFor()` แต่ละ if จะ return ออกไปเลยตั้งแต่ตัวแรกที่เป็นจริง แล้วทุกตัวเช็กแค่ `score >= ...` ไม่ได้เช็กขอบบน เลยต้องไล่จาก A (80) ลงมา ไม่งั้นคะแนนสูง ๆ จะไปติดเกรดต่ำก่อน
+ถ้าเอา `if (score >= 50) return 'D';` ขึ้นไปไว้บรรทัดแรก `gradeFor(85)` จะได้ D เพราะ 85 ก็มากกว่า 50 เลยหลุดออกตรงนั้นเลย
+ส่วน 101 ที่ต้อง throw ก็เพราะคะแนนเกิน 100 มันเป็นไปไม่ได้ แปลว่าข้อมูลผิดมาตั้งแต่ต้น ถ้าคืน F ไปเฉย ๆ คนที่ได้ 101 จะกลายเป็นตก แล้วเราก็ไม่รู้ด้วยว่าข้อมูลมีปัญหา พอ throw `RangeError` แอปจะขึ้นจอแดงให้เห็นทันที (ในเทสต์ก็เช็กด้วย `throwsRangeError`) จะได้ไปแก้ข้อมูลให้ถูก
 
 ## Q2 · null safety
-ใน `class Student` นักศึกษาทุกคนต้องมีชื่อ `name` จึงเป็น `String` (required, ห้าม null) แต่ชื่อเล่นไม่ใช่ทุกคนจะมี `nickname` จึงเป็น `String?` (เป็น null ได้) คอมไพเลอร์บังคับให้จัดการกรณี null ก่อนใช้ ซึ่ง getter `displayName => nickname ?? name;` ทำหน้าที่นี้: ถ้า `nickname` ไม่เป็น null ใช้ nickname ถ้าเป็น null ใช้ `name`
-ในแอปของผม: Nok Srisuk (ไม่มี nickname) → แสดง "Nok Srisuk", Somchai Jaidee (nickname 'Chai') → แสดง "Chai", Supitcha Wongsawat-Rattanaporn Na Ayutthaya (ไม่มี nickname) → แสดงชื่อเต็ม
+ทุกคนต้องมีชื่อ `name` เลยเป็น `String` ธรรมดา ห้ามเป็น null แต่ชื่อเล่นบางคนก็ไม่มี `nickname` เลยต้องเป็น `String?` ซึ่ง Dart จะไม่ยอมให้เอาไปใช้ตรง ๆ จนกว่าจะจัดการกรณี null ก่อน
+ผมใช้ `displayName => nickname ?? name;` คือถ้ามีชื่อเล่นก็โชว์ชื่อเล่น ถ้าไม่มี (null) ก็โชว์ชื่อจริงแทน
+ในแอป: Nok Srisuk ไม่มีชื่อเล่น เลยขึ้น "Nok Srisuk" / Somchai Jaidee มีชื่อเล่น Chai เลยขึ้น "Chai" / Supitcha Wongsawat-Rattanaporn Na Ayutthaya ไม่มีชื่อเล่น เลยขึ้นชื่อเต็ม
 
 ## Q3 · Layout
-ตอนลบ `Expanded` รอบ Column ของชื่อใน `ResultCard` จะเห็นแถบเหลืองดำที่ขอบขวาของการ์ดชื่อยาว และ error:
-`A RenderFlex overflowed by 381 pixels on the right.` (วัดในหน้าจอกว้าง 360, ผ่าน `flutter test`)
-สาเหตุคือ `Row` ไม่จำกัดความกว้างให้ลูกที่ไม่ flex ทำให้ `Text` วัดความกว้างตามความยาวชื่อทั้งบรรทัดโดยไม่ตัดบรรทัด จึงล้นการ์ด เมื่อใส่ `Expanded` กลับ ลูกได้ความกว้างที่เหลือแบบมีขอบเขต ข้อความจึงขึ้นบรรทัดใหม่ได้
-`LayoutBuilder` ใน `GradePage` ใช้ `box.maxWidth` (ความกว้างจริงที่พื้นที่ส่วนนั้นได้รับ) เทียบกับ `breakpoint = 600`: มากกว่า 600 → `Row` ที่การ์ดแต่ละใบอยู่ใน `Expanded`, ไม่เช่นนั้น → `Column` ดีกว่ากำหนดความกว้างตายตัวเพราะตัดสินจากพื้นที่จริง จึงใช้ได้กับทุกขนาดจอ ทั้งแนวตั้ง/แนวนอน มือถือ/แท็บเล็ต/เว็บ และไม่ล้นเมื่อจอแคบกว่าค่าที่กำหนดไว้
+ตอนลองเอา `Expanded` ที่ครอบชื่อใน `ResultCard` ออก การ์ดของคนชื่อยาวขึ้นแถบเหลืองดำตรงขอบขวา แล้วมี error ว่า
+`A RenderFlex overflowed by 381 pixels on the right.` (ลองที่จอกว้าง 360)
+เพราะ Row ไม่ได้บอกลูกว่ามีที่กว้างได้แค่ไหน Text ก็เลยวางชื่อยาวเป็นบรรทัดเดียวจนล้นการ์ด พอใส่ Expanded กลับ ชื่อได้ความกว้างที่เหลือแบบมีขอบเขต เลยตัดขึ้นบรรทัดใหม่ได้
+ส่วน `LayoutBuilder` ใน `GradePage` จะดู `box.maxWidth` คือความกว้างจริงที่ได้ ถ้าเกิน `breakpoint` (600) ก็เรียงการ์ดเป็น Row ถ้าไม่เกินก็เป็น Column ดีกว่าการกำหนดความกว้างตายตัวเพราะมันดูจากพื้นที่จริงตอนนั้น จะหมุนจอ ใช้แท็บเล็ต หรือเปิดบนเว็บ ก็ปรับให้เองและไม่ล้น
 
 ## ตารางทดสอบ
 
@@ -26,14 +28,14 @@
 | Boundary | แก้เป็น 80 แล้วกด r | A | A |
 | Boundary | แก้เป็น 79.9 แล้วกด r | B+ | B+ |
 | Boundary | แก้เป็น 49.9 แล้วกด r | F | F |
-| Failure | แก้เป็น 101 แล้วกด r | จอแดง RangeError (แล้วแก้กลับเป็น 85) | เกิด RangeError ตอน build `ResultCard` (`student.grade` → `gradeFor(101)`), แก้กลับเป็น 85 แล้ว |
-| Layout | หมุนจอเป็นแนวนอน | การ์ด 3 ใบในแถวเดียว ชื่อยาวขึ้นบรรทัดใหม่ ไม่มีแถบเหลืองดำ | การ์ด 3 ใบในแถวเดียว ชื่อยาวขึ้น 2 บรรทัด ไม่มีแถบ (ภาพ S2) |
+| Failure | แก้เป็น 101 แล้วกด r | จอแดง RangeError (แล้วแก้กลับเป็น 85) | เกิด RangeError ตอน build การ์ดของ Nok (`gradeFor(101)`) แก้กลับเป็น 85 แล้ว |
+| Layout | หมุนจอเป็นแนวนอน | การ์ด 3 ใบในแถวเดียว ชื่อยาวขึ้นบรรทัดใหม่ ไม่มีแถบเหลืองดำ | การ์ด 3 ใบอยู่แถวเดียว ชื่อยาวตัดเป็น 2 บรรทัด ไม่มีแถบ (ภาพ S2) |
 | Automated | `flutter test` | “All tests passed!” | `00:00 +12: All tests passed!` (12 tests) |
 
-หมายเหตุ: แถว Normal/Boundary/Failure ทดสอบโดยใส่คะแนนของ Nok ผ่าน `GradePage(items: …)` ใน widget test ชั่วคราว แล้วอ่านตัวอักษรในวงกลม แทนการแก้ไฟล์และกด r บน emulator ภาพ S1/S2 ถ่ายจากแอปที่รันบนเว็บ (`flutter run -d web-server`) ขนาด 360×780 และ 844×390
+หมายเหตุ: แถว Normal/Boundary/Failure ทดสอบโดยส่งคะแนนของ Nok เข้า `GradePage(items: …)` ใน widget test ชั่วคราว แล้วดูตัวอักษรในวงกลม ไม่ได้แก้ไฟล์แล้วกด r บน emulator ส่วนภาพ S1/S2 ถ่ายจากแอปที่รันบนเว็บ (`flutter run -d web-server`) ขนาด 360×780 และ 844×390
 
 ## การใช้ AI
-ใช้ Claude Code (โมเดล Claude Opus 5.5) ช่วยเขียนโค้ด Step 1–5 ตามสไลด์ รันและอ่านผล `flutter test`, ทดลองลบ `Expanded` เพื่อเก็บข้อความ error, ถ่ายภาพ S1/S2 และร่างคำตอบใน answers.md นี้ ผมตรวจทานและยืนยันผลเอง
+ใช้ Claude Code (Claude Opus 5.5) ช่วยเขียนโค้ด Step 1–5 ตามสไลด์ รัน `flutter test` ลองเอา Expanded ออกเพื่อดู error ถ่ายภาพ S1/S2 และช่วยร่างคำตอบในไฟล์นี้ ผมอ่านทวนและเช็กผลเองก่อนส่ง
 
 ---
 
@@ -44,18 +46,20 @@ Student ID: 67113514
 Repo link: https://github.com/Nakarto/lap2_grade
 
 ## Q1 · Order of checks
-Each `if` in `gradeFor()` (lib/grade.dart) returns as soon as the first condition is true, and every condition is only `score >= lower bound` (no upper bound). So the checks must start from the highest lower bound (A, 80) and go down. If `if (score >= 50) return 'D';` were first, every score ≥ 50 would match it, so `gradeFor(85)` would return `'D'` instead of `'A'`.
-101 throws a `RangeError` because it is invalid data (outside 0–100). Returning `'F'` would be a guess that hides the data bug (a student with 101 would fail). Throwing makes the problem visible at once (red screen in the app, `throwsRangeError` in the test) so the data is fixed at the source.
+In `gradeFor()` each if returns as soon as one is true, and they only check `score >= ...` with no upper limit. So they have to go from A (80) down, otherwise a high score would hit a lower grade first.
+If `if (score >= 50) return 'D';` was the first line, `gradeFor(85)` would give D, because 85 is also >= 50 so it returns right there.
+101 throws because a score over 100 can't happen, so the data is wrong. If it just returned F, that student would fail and nobody would notice the bad data. Throwing a `RangeError` shows a red screen right away (and the test checks it with `throwsRangeError`), so I know to fix the data.
 
 ## Q2 · null safety
-In `class Student`, every student must have a `name`, so it is a non-nullable `String` (required). Not every student has a nickname, so `nickname` is `String?` and may be null. The compiler makes me handle the null case before using it; the getter `displayName => nickname ?? name;` does that: if `nickname` is not null it is used, otherwise `name`.
-In my app: Nok Srisuk (no nickname) → "Nok Srisuk", Somchai Jaidee (nickname 'Chai') → "Chai", Supitcha Wongsawat-Rattanaporn Na Ayutthaya (no nickname) → the full name.
+Everyone has a `name`, so it's a normal `String` that can't be null. Not everyone has a nickname, so `nickname` is `String?`, and Dart won't let me use it directly until I handle the null case.
+I used `displayName => nickname ?? name;`, so if there's a nickname it shows the nickname, if it's null it shows the real name.
+In my app: Nok Srisuk has no nickname, so it shows "Nok Srisuk" / Somchai Jaidee has the nickname Chai, so it shows "Chai" / Supitcha Wongsawat-Rattanaporn Na Ayutthaya has no nickname, so it shows the full name.
 
 ## Q3 · Layout
-With the `Expanded` around the name Column in `ResultCard` removed, the long-name card shows yellow-black stripes on the right, and the error:
-`A RenderFlex overflowed by 381 pixels on the right.` (measured at 360 px wide, in `flutter test`)
-A `Row` does not limit the width of non-flex children, so the `Text` measures itself as one line as long as the full name and overflows the card. With `Expanded`, the child gets the remaining width as a bounded constraint, so the text can wrap.
-The `LayoutBuilder` in `GradePage` uses `box.maxWidth` (the real width that part of the screen gets) and compares it with `breakpoint = 600`: wider → a `Row` with each card in `Expanded`, otherwise a `Column`. This is better than a fixed width because the choice follows the real space, so it works on any screen size and orientation (phone, tablet, web) and does not overflow when the screen is narrower than a hard-coded value.
+When I took out the `Expanded` around the name in `ResultCard`, the long-name card got yellow-black stripes on the right and this error:
+`A RenderFlex overflowed by 381 pixels on the right.` (tested at 360 wide)
+A Row doesn't tell its child how wide it can be, so the Text puts the long name on one line and it runs out of the card. With Expanded back, the name gets the leftover width as a limit, so it can wrap.
+The `LayoutBuilder` in `GradePage` looks at `box.maxWidth`, the real width it gets. If it's more than `breakpoint` (600) the cards go in a Row, otherwise a Column. That's better than a fixed width because it uses the space it actually has, so rotating, a tablet, or the web all just work without overflow.
 
 ## Test table
 
@@ -65,11 +69,11 @@ The `LayoutBuilder` in `GradePage` uses `box.maxWidth` (the real width that part
 | Boundary | change it to 80, press r | A | A |
 | Boundary | change it to 79.9, press r | B+ | B+ |
 | Boundary | change it to 49.9, press r | F | F |
-| Failure | change it to 101, press r | red screen, RangeError (then set it back to 85) | RangeError while building `ResultCard` (`student.grade` → `gradeFor(101)`); set back to 85 |
+| Failure | change it to 101, press r | red screen, RangeError (then set it back to 85) | RangeError while building Nok's card (`gradeFor(101)`); set back to 85 |
 | Layout | rotate to landscape | 3 cards in one row, the long name wraps, no stripes | 3 cards in one row, long name on 2 lines, no stripes (S2) |
 | Automated | `flutter test` | “All tests passed!” | `00:00 +12: All tests passed!` (12 tests) |
 
-Note: the Normal/Boundary/Failure rows were run by passing Nok’s score through `GradePage(items: …)` in a temporary widget test and reading the letter in the circle, not by editing the file and pressing r on the emulator. S1/S2 were taken from the app running on the web (`flutter run -d web-server`) at 360×780 and 844×390.
+Note: the Normal/Boundary/Failure rows were run by passing Nok’s score into `GradePage(items: …)` in a temporary widget test and reading the letter in the circle, not by editing the file and pressing r on the emulator. S1/S2 were taken from the app running on the web (`flutter run -d web-server`) at 360×780 and 844×390.
 
 ## AI use
-I used Claude Code (Claude Opus 5.5 model) to write the code for Steps 1–5 from the slides, run and read `flutter test`, remove `Expanded` once to capture the error text, take screenshots S1/S2, and draft these answers. I reviewed and confirmed the results myself.
+I used Claude Code (Claude Opus 5.5) to help write the code for Steps 1–5 from the slides, run `flutter test`, take Expanded out to see the error, take screenshots S1/S2, and help draft the answers in this file. I read through it and checked the results myself before handing in.
