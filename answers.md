@@ -39,7 +39,7 @@
 
 # Lab L2 · answers.md (EN)
 
-Name: Phatthanin Plodkhao
+Name: Phatthanin Plotkhao
 Student ID: 67113514
 Repo link: https://github.com/Nakarto/lap2_grade
 
