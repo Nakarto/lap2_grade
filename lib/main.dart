@@ -80,6 +80,25 @@ class ResultCard extends StatelessWidget {
     //     Text(student.displayName), Text('Score: ${student.score.toStringAsFixed(1)}')
     // Try it once WITHOUT Expanded on the long name: you will see the
     // yellow-black overflow stripes. Then put Expanded back.
-    return Card(child: Text(student.name)); // placeholder
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(child: Text(student.grade)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(student.displayName),
+                  Text('Score: ${student.score.toStringAsFixed(1)}'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
