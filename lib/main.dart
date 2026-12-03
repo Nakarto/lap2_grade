@@ -47,9 +47,20 @@ class GradePage extends StatelessWidget {
     //   box.maxWidth > breakpoint → Row of Expanded(child: card),
     //   otherwise Column of cards. Then delete the `skip:` in
     //   test/grade_page_test.dart.
+    final avg = average(items);
     return Scaffold(
-      appBar: AppBar(title: const Text('Lab L2 · [ID]')),
-      body: const Center(child: Text('TODO: Steps 3–5')),
+      appBar: AppBar(title: const Text('Lab L2 · 67113514')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Average: ${avg.toStringAsFixed(1)} · ${gradeFor(avg)}'),
+            const SizedBox(height: 16),
+            for (final s in items) ResultCard(student: s),
+          ],
+        ),
+      ),
     );
   }
 }
